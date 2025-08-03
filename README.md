@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 # projeto_mobile_1
+=======
+# flutter_application_1
+>>>>>>> 545ab81515c8448f6c10821228d3845e35e399ef
 
 A new Flutter project.
 
