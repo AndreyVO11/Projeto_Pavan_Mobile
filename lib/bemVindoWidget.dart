@@ -5,6 +5,9 @@ class BemVindoWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text('Bem-vindo', style: TextStyle(fontSize: 24));
+    return Text(
+      'Bem-vindo',
+      style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+    );
   }
 }

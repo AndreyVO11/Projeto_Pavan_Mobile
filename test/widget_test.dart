@@ -8,12 +8,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-<<<<<<< HEAD
-import 'package:projeto_mobile_1/main.dart';
-=======
-import 'package:flutter_application_1/main.dart';
->>>>>>> 545ab81515c8448f6c10821228d3845e35e399ef
-
 void main() {
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {
     // Build our app and trigger a frame.

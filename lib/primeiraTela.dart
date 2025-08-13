@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 class PrimeiraTelaState extends StatefulWidget {
   const PrimeiraTelaState({super.key});
@@ -14,27 +13,14 @@ class _PrimeiraTelaState extends State<PrimeiraTelaState> {
   DateTime? _dataNascimento;
   String? _sexoSelecionado;
 
-  // Formatar data de nascimento
   String get dataNascimentoFormatada {
-    if (_dataNascimento == null) {
-      return '';
-    }
-    return DateFormat('dd/MM/yyyy').format(_dataNascimento!);
+    if (_dataNascimento == null) return '';
+    String dia = _dataNascimento!.day.toString().padLeft(2, '0');
+    String mes = _dataNascimento!.month.toString().padLeft(2, '0');
+    String ano = _dataNascimento!.year.toString();
+    return "$dia/$mes/$ano";
   }
 
-  // Validar idade >= 18
-  bool idadeMaiorDezoito() {
-    if (_dataNascimento == null) return false;
-    final hoje = DateTime.now();
-    int idade = hoje.year - _dataNascimento!.year;
-    if (hoje.month < _dataNascimento!.month ||
-        (hoje.month == _dataNascimento!.month && hoje.day < _dataNascimento!.day)) {
-      idade--;
-    }
-    return idade >= 18;
-  }
-
-  // Mostrar data picker
   void selecionarData() async {
     DateTime hoje = DateTime.now();
     DateTime? dataEscolhida = await showDatePicker(
@@ -51,101 +37,158 @@ class _PrimeiraTelaState extends State<PrimeiraTelaState> {
     }
   }
 
-  // Quando o botão for pressionado
   void cadastrar() {
     if (_nomeController.text.isEmpty) {
-      print("Por favor, informe o nome.");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Informe o nome.")),
+      );
       return;
     }
     if (_dataNascimento == null) {
-      print("Por favor, selecione a data de nascimento.");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Selecione a data de nascimento.")),
+      );
       return;
     }
     if (_sexoSelecionado == null) {
-      print("Por favor, selecione o sexo.");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Selecione o sexo.")),
+      );
       return;
     }
-    if (!idadeMaiorDezoito()) {
-      print("Você deve ter pelo menos 18 anos.");
-      return;
-    }
-
-    print("Cadastro realizado!");
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text("Cadastro realizado com sucesso!")),
+    );
     print("Nome: ${_nomeController.text}");
-    print("Nascimento: ${dataNascimentoFormatada}");
+    print("Nascimento: $dataNascimentoFormatada");
     print("Sexo: $_sexoSelecionado");
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Cadastro Simples'),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            // Campo Nome
-            TextField(
-              controller: _nomeController,
-              decoration: InputDecoration(
-                labelText: 'Nome Completo',
-                border: OutlineInputBorder(),
-              ),
-            ),
-            SizedBox(height: 16),
-
-            // Campo Data de Nascimento
-            GestureDetector(
-              onTap: selecionarData,
-              child: Container(
-                padding: EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.grey),
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      dataNascimentoFormatada.isEmpty
-                          ? 'Selecione a data de nascimento'
-                          : dataNascimentoFormatada,
+      appBar: AppBar(title: Text('Cadastro em Carrossel')),
+      body: Column(
+        children: [
+          SizedBox(
+            height: 180,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                // Card Nome Completo
+                SizedBox(
+                  width: 300,
+                  child: Card(
+                    elevation: 3,
+                    margin: EdgeInsets.all(12),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Nome Completo',
+                              style: TextStyle(fontWeight: FontWeight.bold)),
+                          SizedBox(height: 8),
+                          TextField(
+                            controller: _nomeController,
+                            decoration: InputDecoration(
+                              border: OutlineInputBorder(),
+                              hintText: 'Digite seu nome',
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    Icon(Icons.calendar_today),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-            SizedBox(height: 16),
 
-            // Dropdown Sexo
-            DropdownButton<String>(
-              isExpanded: true,
-              hint: Text('Selecione o sexo'),
-              value: _sexoSelecionado,
-              items: ['Homem', 'Mulher'].map((sexo) {
-                return DropdownMenuItem(
-                  value: sexo,
-                  child: Text(sexo),
-                );
-              }).toList(),
-              onChanged: (valor) {
-                setState(() {
-                  _sexoSelecionado = valor;
-                });
-              },
-            ),
-            SizedBox(height: 24),
+                // Card Data de Nascimento
+                SizedBox(
+                  width: 300,
+                  child: Card(
+                    elevation: 3,
+                    margin: EdgeInsets.all(12),
+                    child: InkWell(
+                      onTap: selecionarData,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Data de Nascimento',
+                                style: TextStyle(fontWeight: FontWeight.bold)),
+                            SizedBox(height: 8),
+                            Container(
+                              height: 48,
+                              padding: EdgeInsets.symmetric(horizontal: 12),
+                              decoration: BoxDecoration(
+                                border: Border.all(color: Colors.grey),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    dataNascimentoFormatada.isEmpty
+                                        ? 'Selecionar data'
+                                        : dataNascimentoFormatada,
+                                  ),
+                                  Icon(Icons.calendar_today),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
 
-            // Botão Cadastrar
-            ElevatedButton(
-              onPressed: cadastrar,
-              child: Text('Cadastrar'),
+                // Card Sexo
+                SizedBox(
+                  width: 300,
+                  child: Card(
+                    elevation: 3,
+                    margin: EdgeInsets.all(12),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Sexo',
+                              style: TextStyle(fontWeight: FontWeight.bold)),
+                          SizedBox(height: 8),
+                          DropdownButton<String>(
+                            isExpanded: true,
+                            hint: Text('Selecione'),
+                            value: _sexoSelecionado,
+                            items: ['Homem', 'Mulher'].map((sexo) {
+                              return DropdownMenuItem(
+                                value: sexo,
+                                child: Text(sexo),
+                              );
+                            }).toList(),
+                            onChanged: (valor) {
+                              setState(() {
+                                _sexoSelecionado = valor;
+                              });
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+          SizedBox(height: 20),
+          ElevatedButton(
+            onPressed: cadastrar,
+            child: Text('Cadastrar'),
+          ),
+        ],
       ),
     );
   }
